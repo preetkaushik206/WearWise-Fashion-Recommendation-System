@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WearWise – Fashion Recommendation System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --cream:#faf7f2;--beige:#e8ddd0;--sand:#d4c5b0;--blush:#e8c5b8;
+      --sage:#a8b89a;--charcoal:#2c2c2c;--text:#3d3530;--muted:#8a7f78;
+      --white:#ffffff;--accent:#c4785a;--accent2:#7a9e7e;
+      --shadow:rgba(44,44,44,.10);--radius:16px;--transition:.3s ease;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'Times New Roman',Times,serif;background:var(--cream);color:var(--text);line-height:1.7}
+    h1,h2,h3,.nav-logo,.hero-title,.section-title,.hero-eyebrow,.section-label,.figure-label,.figure-occasion-tag,.part-tab,.colour-grid-label,.match-label,.chart-card h4,.about-card h3,.about-badge,.result-item h4{font-family:'Times New Roman',Times,serif!important}
+    .hero-title{font-family:'Times New Roman',Times,serif!important;font-weight:700!important}
+    .section-title{font-family:'Times New Roman',Times,serif!important;font-weight:700!important}
+    .nav-logo{font-family:'Times New Roman',Times,serif!important;font-size:1.7rem!important;font-weight:700!important}
+    .btn{font-family:'Times New Roman',Times,serif!important;letter-spacing:.5px}
+    label,select,p,.section-sub,.hero-desc,.result-item p,.pair-tip,.future-list li,.about-card p{font-family:'Times New Roman',Times,serif!important}
+    .hero-eyebrow,.section-label,.figure-label{font-family:'Times New Roman',Times,serif!important;font-size:.85rem!important;letter-spacing:2px!important}
+    h2.section-title{font-size:clamp(2rem,4.5vw,3rem)!important}
+
+    /* NAV */
+    nav{position:sticky;top:0;z-index:100;background:rgba(250,247,242,.94);backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--beige);padding:0 5%;display:flex;align-items:center;
+      justify-content:space-between;height:68px}
+    .nav-logo{font-family:'Times New Roman',Times,serif;font-size:1.7rem;font-weight:700;
+      color:var(--charcoal);text-decoration:none;letter-spacing:-.5px;
+      text-decoration:underline;text-decoration-style:wavy;text-underline-offset:4px;text-decoration-color:var(--blush)}
+    .nav-logo span{color:var(--accent)}
+    .nav-links{display:flex;gap:2rem;list-style:none}
+    .nav-links a{text-decoration:none;color:var(--muted);font-size:.9rem;font-weight:500;transition:color var(--transition)}
+    .nav-links a:hover{color:var(--accent)}
+    .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none}
+    .hamburger span{display:block;width:24px;height:2px;background:var(--charcoal);border-radius:2px;transition:var(--transition)}
+
+    /* COMMON */
+    section{padding:80px 5%;max-width:1100px;margin:0 auto}
+    .section-label{font-size:.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:.5rem}
+    h2.section-title{font-family:'Times New Roman',Times,serif;font-size:clamp(2rem,4.5vw,3rem);font-weight:700;color:var(--charcoal);margin-bottom:1rem;
+      text-decoration:underline;text-decoration-style:wavy;text-underline-offset:6px;text-decoration-color:var(--blush)}
+    .section-sub{color:var(--muted);max-width:520px;margin-bottom:2.5rem;font-size:.95rem}
+
+    /* HERO */
+    #home{min-height:90vh;display:flex;align-items:center;padding-top:40px;padding-bottom:40px;max-width:1100px}
+    .hero-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;width:100%}
+    .hero-eyebrow{display:inline-block;background:var(--blush);color:var(--accent);font-size:.75rem;
+      letter-spacing:2px;text-transform:uppercase;font-weight:600;padding:6px 14px;border-radius:50px;margin-bottom:1.2rem}
+    .hero-title{font-family:'Times New Roman',Times,serif;font-size:clamp(2.5rem,5vw,3.8rem);font-weight:700;
+      color:var(--charcoal);line-height:1.15;margin-bottom:1.4rem}
+    .hero-title em{color:var(--accent);font-style:normal}
+    .hero-desc{color:var(--muted);font-size:1rem;max-width:420px;margin-bottom:2rem}
+    .btn{display:inline-block;padding:14px 30px;border-radius:50px;font-family:'Times New Roman',Times,serif;
+      font-weight:600;font-size:.9rem;cursor:pointer;text-decoration:none;transition:all var(--transition);border:none}
+    .btn-primary{background:var(--accent);color:#fff;box-shadow:0 6px 24px rgba(196,120,90,.35)}
+    .btn-primary:hover{background:#b5674e;transform:translateY(-2px)}
+    .btn-outline{background:transparent;color:var(--charcoal);border:2px solid var(--sand);margin-left:12px}
+    .btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+    .hero-visual{display:flex;flex-direction:column;gap:16px}
+    .hero-card{background:var(--white);border-radius:var(--radius);padding:20px 24px;
+      box-shadow:0 4px 20px var(--shadow);display:flex;align-items:center;gap:16px;animation:floatIn .6s ease both}
+    .hero-card:nth-child(2){animation-delay:.15s;margin-left:30px}
+    .hero-card:nth-child(3){animation-delay:.3s}
+    @keyframes floatIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .hero-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+    .ic-blush{background:var(--blush)}.ic-sage{background:#d4e6d8}.ic-sand{background:var(--beige)}
+    .hero-card-text h4{font-weight:600;font-size:.9rem;color:var(--charcoal)}
+    .hero-card-text p{font-size:.8rem;color:var(--muted)}
+
+    /* RECOMMENDATION FORM */
+    #recommend{padding-top:0}
+    .rec-card{background:var(--white);border-radius:24px;padding:44px 48px;box-shadow:0 8px 40px var(--shadow);border:2px dashed var(--sand)}
+    .form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:28px}
+    .form-group label{display:block;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px}
+    .form-group select{width:100%;padding:14px 16px;border:2px solid var(--beige);border-radius:12px;
+      background:var(--cream);font-family:'Times New Roman',Times,serif;font-size:.9rem;color:var(--text);
+      cursor:pointer;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a7f78' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 14px center;transition:border-color var(--transition)}
+    .form-group select:focus{outline:none;border-color:var(--accent)}
+    #rec-btn{width:100%;padding:16px;background:var(--charcoal);color:#fff;border:none;border-radius:12px;
+      font-family:'Times New Roman',Times,serif;font-size:1rem;font-weight:600;cursor:pointer;transition:all var(--transition)}
+    #rec-btn:hover{background:var(--accent);transform:translateY(-1px)}
+
+    /* RESULT */
+    #result{display:none;margin-top:36px}
+    .result-layout{display:grid;grid-template-columns:280px 1fr;gap:28px;align-items:start}
+
+    /* FIGURE PANEL */
+    .figure-panel{background:linear-gradient(160deg,#f0ebe3 0%,#e8ddd0 100%);
+      border-radius:20px;border:1px solid var(--sand);padding:20px 16px 20px;
+      display:flex;flex-direction:column;align-items:center;position:relative}
+    .figure-label{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);font-weight:600;margin-bottom:10px}
+    #figure-svg-wrap{width:200px;display:flex;justify-content:center}
+    #figure-svg-wrap svg{width:200px;height:auto;filter:drop-shadow(0 10px 24px rgba(44,44,44,.15));transition:all .4s ease}
+    .figure-occasion-tag{margin-top:12px;background:var(--accent);color:#fff;font-size:.72rem;
+      font-weight:600;padding:5px 14px;border-radius:50px;letter-spacing:1px;text-transform:uppercase}
+
+    /* COLOUR PICKER PANEL on figure */
+    .figure-colour-panel{width:100%;margin-top:16px;padding-top:14px;border-top:1px solid var(--sand)}
+    .figure-colour-panel p{font-size:.68rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);font-weight:600;margin-bottom:10px;text-align:center}
+    .colour-part-tabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+    .part-tab{padding:5px 10px;border-radius:20px;border:1.5px solid var(--beige);font-size:.72rem;
+      font-weight:600;cursor:pointer;background:var(--cream);color:var(--muted);transition:all .2s}
+    .part-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .mini-palette{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:220px}
+    .mini-swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;
+      border:2.5px solid transparent;transition:all .2s;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+    .mini-swatch:hover{transform:scale(1.2)}
+    .mini-swatch.selected{border-color:var(--charcoal);transform:scale(1.15)}
+    .custom-hex-row{display:flex;gap:6px;align-items:center;margin-top:8px;justify-content:center}
+    .custom-hex-row input[type=color]{width:34px;height:34px;border:none;border-radius:8px;cursor:pointer;padding:2px;background:none}
+    .custom-hex-row span{font-size:.72rem;color:var(--muted)}
+
+    /* INFO CARDS */
+    .result-cards{display:flex;flex-direction:column;gap:16px}
+    .result-item{background:var(--cream);border-radius:var(--radius);padding:22px 24px;border:2px dashed var(--sand)}
+    .result-item h4{font-size:.9rem;text-transform:uppercase;letter-spacing:2px;color:var(--accent);margin-bottom:8px;font-weight:700;font-family:'Times New Roman',Times,serif}
+    .result-item p{font-size:.95rem;color:var(--charcoal);font-weight:400;line-height:1.7;font-family:'Times New Roman',Times,serif}
+    .colour-swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .swatch{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.8);box-shadow:0 2px 6px var(--shadow)}
+    .result-outfit-icon{font-size:2.4rem;margin-bottom:8px;display:block}
+
+    /* COLOUR MATCHING TOOL */
+    #colour{background:transparent}
+    .colour-tool{background:var(--white);border-radius:24px;padding:44px 48px;box-shadow:0 8px 40px var(--shadow);border:2px dashed var(--sand)}
+    .colour-grid-label{font-size:.8rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);font-weight:600;margin-bottom:14px}
+    /* Palette grid of clickable swatches */
+    .base-palette-grid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+    .base-swatch-btn{width:44px;height:44px;border-radius:50%;border:3px solid transparent;
+      cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.15);position:relative}
+    .base-swatch-btn:hover{transform:scale(1.18);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+    .base-swatch-btn.active{border-color:var(--charcoal);transform:scale(1.2);box-shadow:0 0 0 3px var(--cream),0 0 0 5px var(--charcoal)}
+    .base-swatch-btn[title]:hover::after{content:attr(title);position:absolute;bottom:50px;left:50%;
+      transform:translateX(-50%);background:var(--charcoal);color:#fff;padding:4px 8px;border-radius:6px;
+      font-family:'Times New Roman',Times,serif;font-size:.75rem;white-space:nowrap;pointer-events:none;z-index:10}
+    .selected-colour-row{display:flex;align-items:center;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+    #colour-preview{width:54px;height:54px;border-radius:14px;box-shadow:0 4px 14px var(--shadow);transition:background var(--transition);flex-shrink:0}
+    .selected-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:600;color:var(--charcoal)}
+    .match-label{font-size:.8rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);font-weight:600;margin-bottom:16px}
+    .match-row{display:flex;gap:14px;flex-wrap:wrap}
+    .match-chip{display:flex;align-items:center;gap:10px;background:var(--cream);border:1px solid var(--beige);
+      border-radius:50px;padding:10px 18px 10px 10px;animation:popIn .3s ease both}
+    @keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+    .match-chip-dot{width:28px;height:28px;border-radius:50%}
+    .match-chip span{font-size:.85rem;font-weight:500;color:var(--text)}
+    .pair-tip{margin-top:24px;padding:16px 20px;background:var(--cream);border-left:3px solid var(--accent);
+      border-radius:0 12px 12px 0;font-size:.88rem;color:var(--muted);line-height:1.6}
+    #match-output{display:none}
+
+    /* ANALYTICS */
+    #analytics{background:transparent}
+    .analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+    .chart-card{background:var(--white);border-radius:var(--radius);padding:28px;box-shadow:0 4px 20px var(--shadow);border:2px dashed var(--sand)}
+    .chart-card h4{font-family:'Times New Roman',Times,serif;font-size:1.25rem;color:var(--charcoal);margin-bottom:20px}
+    .no-data-msg{text-align:center;padding:40px 0;color:var(--muted);font-size:.9rem}
+    .refresh-btn{background:none;border:1px solid var(--beige);border-radius:8px;padding:8px 16px;
+      font-family:'Times New Roman',Times,serif;font-size:.9rem;color:var(--muted);cursor:pointer;margin-bottom:16px;transition:all var(--transition)}
+    .refresh-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+    /* ABOUT */
+    #about{background:transparent}
+    .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+    .about-card{background:var(--white);border-radius:var(--radius);padding:32px;box-shadow:0 4px 20px var(--shadow);border:2px dashed var(--sand)}
+    .about-card h3{font-family:'Times New Roman',Times,serif;font-size:1.4rem;color:var(--charcoal);margin-bottom:12px}
+    .about-card p{font-size:.93rem;color:var(--muted);line-height:1.8;font-family:'Times New Roman',Times,serif}
+    .about-badge{display:inline-block;background:var(--blush);color:var(--accent);border-radius:6px;padding:5px 12px;font-size:.8rem;font-weight:700;margin-bottom:10px;font-family:'Times New Roman',Times,serif;letter-spacing:1px}
+    .future-list{list-style:none;padding:0}
+    .future-list li{padding:8px 0;border-bottom:1px solid var(--beige);font-size:.88rem;color:var(--muted);display:flex;align-items:center;gap:10px}
+    .future-list li:last-child{border-bottom:none}
+    .future-list li::before{content:'→';color:var(--accent);font-weight:700;flex-shrink:0}
+
+    /* FOOTER */
+    footer{background:var(--charcoal);color:var(--sand);text-align:center;padding:32px 5%;font-size:.95rem;font-family:'Times New Roman',Times,serif}
+    footer strong{color:var(--blush);font-family:'Times New Roman',Times,serif;font-size:1.1rem}
+
+    /* WATSON */
+    #watson-placeholder{position:fixed;bottom:24px;right:24px;z-index:999}
+    .watson-bubble{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#0062ff,#be95ff);
+      display:flex;align-items:center;justify-content:center;cursor:pointer;
+      box-shadow:0 6px 24px rgba(0,98,255,.4);transition:transform var(--transition);position:relative}
+    .watson-bubble:hover{transform:scale(1.1)}
+    .watson-bubble svg{width:28px;height:28px;fill:white}
+    .watson-tooltip{position:absolute;bottom:72px;right:0;background:var(--charcoal);color:#fff;
+      font-size:.78rem;padding:8px 14px;border-radius:10px;white-space:nowrap;pointer-events:none;
+      opacity:0;transition:opacity var(--transition)}
+    #watson-placeholder:hover .watson-tooltip{opacity:1}
+    .watson-dot{width:12px;height:12px;border-radius:50%;background:#42be65;border:2px solid white;position:absolute;top:2px;right:2px}
+
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      .nav-links{display:none;flex-direction:column;position:absolute;top:68px;left:0;right:0;
+        background:var(--cream);padding:20px 5%;border-bottom:1px solid var(--beige)}
+      .nav-links.open{display:flex}
+      .hamburger{display:flex}
+      .hero-inner{grid-template-columns:1fr;gap:32px}
+      .hero-visual{display:none}
+      .form-grid{grid-template-columns:1fr}
+      .analytics-grid{grid-template-columns:1fr}
+      .about-grid{grid-template-columns:1fr}
+      .rec-card,.colour-tool{padding:28px 24px}
+      section{padding:60px 5%}
+      .result-layout{grid-template-columns:1fr}
+      #figure-svg-wrap{width:160px}
+      #figure-svg-wrap svg{width:160px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#home" class="nav-logo">Wear<span>Wise</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#recommend">Recommend</a></li>
+    <li><a href="#colour">Colour Tool</a></li>
+    <li><a href="#analytics">Analytics</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="hero-eyebrow">Rule-Based Fashion AI</span>
+      <h1 class="hero-title">Dress Smart.<br/>Look <em>Confident.</em></h1>
+      <p class="hero-desc">WearWise helps you pick the perfect outfit based on occasion, weather, and your personal style — no guesswork, pure logic.</p>
+      <a href="#recommend" class="btn btn-primary">Get Recommendations</a>
+      <a href="#about" class="btn btn-outline">How It Works</a>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card"><div class="hero-icon ic-blush">👔</div><div class="hero-card-text"><h4>Occasion-Based Outfits</h4><p>Interview, Wedding, Party & more</p></div></div>
+      <div class="hero-card"><div class="hero-icon ic-sage">🌤️</div><div class="hero-card-text"><h4>Weather-Smart Fabrics</h4><p>Cotton, Wool, Linen — right for the day</p></div></div>
+      <div class="hero-card"><div class="hero-icon ic-sand">🎨</div><div class="hero-card-text"><h4>Colour Harmony</h4><p>Matching palettes at a glance</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- RECOMMENDATION SYSTEM -->
+<section id="recommend" style="padding-top:0;">
+  <div style="max-width:1100px;margin:0 auto;padding:0 0 80px;">
+    <p class="section-label">Main Feature</p>
+    <h2 class="section-title">Fashion Recommendation System</h2>
+    <p class="section-sub">Select your gender, occasion, and weather — our rule-based engine suggests the perfect outfit, colours, and fabric.</p>
+    <div class="rec-card">
+      <div class="form-grid">
+        <div class="form-group"><label for="gender">Gender</label>
+          <select id="gender"><option value="">Select Gender</option><option value="male">Male</option><option value="female">Female</option></select>
+        </div>
+        <div class="form-group"><label for="occasion">Occasion</label>
+          <select id="occasion"><option value="">Select Occasion</option><option value="interview">Interview</option><option value="college">College</option><option value="party">Party</option><option value="wedding">Wedding</option><option value="casual">Casual</option></select>
+        </div>
+        <div class="form-group"><label for="weather">Weather</label>
+          <select id="weather"><option value="">Select Weather</option><option value="hot">Hot</option><option value="moderate">Moderate</option><option value="cold">Cold</option></select>
+        </div>
+      </div>
+      <button id="rec-btn" onclick="getRecommendation()">✨ Get My Outfit</button>
+
+      <div id="result">
+        <hr style="border:none;border-top:1px solid var(--beige);margin:32px 0;">
+        <p class="section-label" style="margin-bottom:16px;">Your Outfit Recommendation</p>
+        <div class="result-layout">
+
+          <!-- FIGURE PANEL -->
+          <div class="figure-panel">
+            <p class="figure-label">Your Look</p>
+            <div id="figure-svg-wrap"></div>
+            <div class="figure-occasion-tag" id="figure-tag">Style Preview</div>
+
+            <!-- CUSTOM COLOUR PICKER -->
+            <div class="figure-colour-panel">
+              <p>Customise Outfit Colours</p>
+              <div class="colour-part-tabs">
+                <button class="part-tab active" data-part="top" onclick="selectPart(this,'top')">Top</button>
+                <button class="part-tab" data-part="bottom" onclick="selectPart(this,'bottom')">Bottom</button>
+                <button class="part-tab" data-part="shoes" onclick="selectPart(this,'shoes')">Shoes</button>
+              </div>
+              <div class="mini-palette" id="mini-palette"></div>
+              <div class="custom-hex-row">
+                <input type="color" id="custom-color-picker" value="#c4785a" onchange="applyCustomColor(this.value)"/>
+                <span>Custom colour</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- INFO CARDS -->
+          <div class="result-cards">
+            <div class="result-item"><h4>👗 Outfit Suggestion</h4><span class="result-outfit-icon" id="res-icon"></span><p id="res-outfit"></p></div>
+            <div class="result-item"><h4>🎨 Recommended Colours</h4><p id="res-colour-text"></p><div class="colour-swatches" id="res-swatches"></div></div>
+            <div class="result-item"><h4>🧵 Best Fabric</h4><p id="res-fabric"></p></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COLOUR MATCHING TOOL -->
+<section id="colour">
+  <p class="section-label">Colour Tool</p>
+  <h2 class="section-title">Colour Matching Tool</h2>
+  <p class="section-sub">Pick any base colour from our extended palette and see perfect pairings instantly.</p>
+  <div class="colour-tool">
+    <p class="colour-grid-label">Choose a Base Colour</p>
+    <div class="base-palette-grid" id="base-palette-grid"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+      <span style="font-family:'Times New Roman',Times,serif;font-size:.85rem;color:var(--muted);">✏️ Or pick your own colour:</span>
+      <input type="color" id="global-custom-color" value="#c4785a" style="width:42px;height:42px;border:2px dashed var(--sand);border-radius:50%;padding:2px;cursor:pointer;background:none;" title="Pick a custom colour" oninput="document.getElementById('global-hex-input').value=this.value"/>
+      <input type="text" id="global-hex-input" placeholder="#e.g. #ff6347" maxlength="7"
+        style="font-family:'Times New Roman',Times,serif;width:110px;padding:8px 10px;border:2px dashed var(--sand);border-radius:10px;font-size:.85rem;background:var(--cream);color:var(--text);outline:none;"
+        oninput="handleHexInput(this.value)"/>
+      <button onclick="applyGlobalCustomColor()" style="font-family:'Times New Roman',Times,serif;font-size:1rem;padding:7px 18px;background:var(--accent);color:#fff;border:none;border-radius:20px;cursor:pointer;">Apply ✓</button>
+    </div>
+    <div class="selected-colour-row">
+      <div id="colour-preview" style="background:#eee;"></div>
+      <span class="selected-name" id="selected-colour-name">—</span>
+    </div>
+    <div id="match-output">
+      <p class="match-label">Pairs well with</p>
+      <div class="match-row" id="match-chips"></div>
+      <div class="pair-tip" id="pair-tip"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ANALYTICS -->
+<section id="analytics">
+  <p class="section-label">Analytics</p>
+  <h2 class="section-title">Usage Analytics Dashboard</h2>
+  <p class="section-sub">Charts built from your interactions stored locally — no server needed.</p>
+  <button class="refresh-btn" onclick="loadCharts()">⟳ Refresh Charts</button>
+  <div class="analytics-grid">
+    <div class="chart-card"><h4>📊 Occasions Selected</h4><canvas id="barChart" height="220"></canvas><div class="no-data-msg" id="bar-no-data" style="display:none;">Use the recommendation tool first to see data here.</div></div>
+    <div class="chart-card"><h4>🎨 Colour Tool Usage</h4><canvas id="pieChart" height="220"></canvas><div class="no-data-msg" id="pie-no-data" style="display:none;">Use the colour matching tool first to see data here.</div></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="section-label">About</p>
+  <h2 class="section-title">How WearWise Works</h2>
+  <p class="section-sub">A transparent, beginner-friendly system — no black boxes, just clear logic.</p>
+  <div class="about-grid">
+    <div class="about-card"><span class="about-badge">RULE-BASED, NOT AI</span><h3>The Recommendation Engine</h3>
+      <p>WearWise uses <strong>if-else logic</strong> — not machine learning. Every suggestion comes from a readable set of rules like:<br><br><em>"If Gender = Male AND Occasion = Interview → Light blue shirt + dark trousers"</em><br><br>This makes the system fully explainable and transparent.</p></div>
+    <div class="about-card"><span class="about-badge">IBM WATSON ASSISTANT</span><h3>The Chatbot Widget</h3>
+      <p>The chat bubble (bottom-right) is powered by <strong>IBM Watson Assistant</strong> — an external enterprise chatbot platform by IBM Cloud. It can answer simple fashion queries, guide you to sections, and give predefined tips.</p></div>
+    <div class="about-card"><span class="about-badge">LOCAL STORAGE</span><h3>Analytics &amp; Data</h3>
+      <p>Every time you use the recommendation or colour tool, your selection is saved to your browser's <strong>localStorage</strong> — no database, no server needed. Chart.js renders the data live.</p></div>
+    <div class="about-card"><span class="about-badge">FUTURE SCOPE</span><h3>What Could Come Next</h3>
+      <ul class="future-list">
+        <li>Real-time weather API integration for automatic weather detection</li>
+        <li>User accounts &amp; personalised recommendation history</li>
+        <li>Larger dataset with 100+ outfit rules</li>
+        <li>Photo-realistic 3D mannequin previews</li>
+        <li>Machine learning model trained on user feedback</li>
+        <li>Brand &amp; shopping link integration</li>
+      </ul></div>
+  </div>
+</section>
+
+<footer>
+  <p><strong>WearWise</strong> — Fashion Recommendation System &nbsp;|&nbsp; Rule-based engine &nbsp;·&nbsp; IBM Watson Assistant &nbsp;·&nbsp; Chart.js</p>
+  <p style="margin-top:8px;font-size:.8rem;opacity:.6;">Built with HTML · CSS · JavaScript · Chart.js &nbsp;|&nbsp; Chatbot: IBM Watson Assistant</p>
+</footer>
+
+<!--
+  IBM WATSON ASSISTANT INTEGRATION:
+  1. IBM Cloud → Watson Assistant → Integrate → Web chat → Embed tab
+  2. Paste your script below and uncomment it:
+
+  <script>
+    window.watsonAssistantChatOptions = {
+      integrationID:     "YOUR_INTEGRATION_ID_HERE",
+      region:            "YOUR_REGION_HERE",
+      serviceInstanceID: "YOUR_SERVICE_INSTANCE_ID_HERE",
+      onLoad: async function(instance) { await instance.render(); }
+    };
+  </script>
+  <script src="https://web-chat.global.assistant.watson.appdomain.cloud/versions/latest/WatsonAssistantChatEntry.js"></script>
+-->
+<div id="watson-placeholder">
+  <div class="watson-tooltip">Chat with WearWise Assistant</div>
+  <div class="watson-bubble" onclick="alert('IBM Watson Assistant: Paste your integrationID, region, and serviceInstanceID in the HTML source to activate the chatbot.')">
+    <div class="watson-dot"></div>
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.37 5.07L2 22l4.93-1.37A9.94 9.94 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm1 14H11v-2h2v2zm0-4H11V7h2v5z"/></svg>
+  </div>
+</div>
+
+<script>
+// ── HAMBURGER ──────────────────────────────────────────────────
+document.getElementById('hamburger').addEventListener('click',function(){
+  document.getElementById('navLinks').classList.toggle('open');
+});
+
+// ══════════════════════════════════════════════════════════════
+// MANNEQUIN SVG FIGURES
+// Inspired by the professional fashion mannequin photos:
+//  • Male: athletic/muscular, glossy featureless oval head, standing straight
+//  • Female: elegant, slim, S-pose, featureless smooth head
+// Outfit layers are drawn on top using IDs so colours can be swapped live
+// ══════════════════════════════════════════════════════════════
+
+// Current outfit colour state (top, bottom, shoes)
+let figureColors = { top:'#aec6cf', bottom:'#2c3e50', shoes:'#8b7355' };
+let currentPart  = 'top';
+let currentGender   = '';
+let currentOccasion = '';
+
+// ── MALE MANNEQUIN SVG ─────────────────────────────────────────
+// Athletic build, glossy smooth oval head, ears slightly visible,
+// broad shoulders, tapered waist, straight stance (like photo 2)
+function maleFigureSVG(occasion, colors) {
+  const c1=colors.top, c2=colors.bottom, c3=colors.shoes;
+  const BODY='#e8e8e8', BODY_S='#d0d0d0', BODY_D='#c8c8c8', HEAD='#f0f0f0', HEAD_S='#e0e0e0';
+
+  const outfitLayers = {
+    interview:`
+      <!-- Formal shirt -->
+      <path id="fig-top" d="M58 122 Q58 118 90 115 Q122 118 122 122 L118 190 L62 190 Z" fill="${c1}"/>
+      <!-- Shirt collar -->
+      <polygon points="90,115 80,130 90,124 100,130" fill="white" opacity=".95"/>
+      <!-- Tie -->
+      <polygon points="90,124 86,148 90,154 94,148" fill="${c2}" opacity=".9"/>
+      <!-- Shirt buttons -->
+      <circle cx="90" cy="138" r="2" fill="rgba(0,0,0,.15)"/>
+      <circle cx="90" cy="148" r="2" fill="rgba(0,0,0,.15)"/>
+      <circle cx="90" cy="158" r="2" fill="rgba(0,0,0,.15)"/>
+      <!-- Trouser left leg -->
+      <path id="fig-bottom" d="M62 190 L62 195 L74 195 L79 272 L102 272 L107 195 L118 195 L118 190 Z" fill="${c2}"/>
+      <!-- Trouser crease lines -->
+      <line x1="72" y1="198" x2="78" y2="270" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+      <line x1="108" y1="198" x2="102" y2="270" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+      <!-- Belt -->
+      <rect x="62" y="188" width="56" height="7" rx="2" fill="${c2}" opacity=".8"/>
+      <rect x="84" y="186" width="12" height="10" rx="1.5" fill="#b8922a"/>
+      <!-- Oxford shoes -->
+      <path id="fig-shoes" d="M62 272 Q62 278 78 280 Q86 281 90 278 L90 272 Z" fill="${c3}"/>
+      <path d="M118 272 Q118 278 102 280 Q94 281 90 278 L90 272 Z" fill="${c3}"/>
+      <path d="M64 272 Q72 268 90 270 Q90 270 90 272 Z" fill="${c3}" opacity=".4"/>
+      <path d="M116 272 Q108 268 90 270 Q90 270 90 272 Z" fill="${c3}" opacity=".4"/>`,
+
+    college:`
+      <!-- Polo shirt -->
+      <path id="fig-top" d="M58 122 Q58 118 90 115 Q122 118 122 122 L118 188 L62 188 Z" fill="${c1}"/>
+      <!-- Polo collar rib -->
+      <rect x="82" y="113" width="16" height="13" rx="3" fill="${c1}"/>
+      <rect x="84" y="114" width="12" height="10" rx="2" fill="${c1}" stroke="rgba(255,255,255,.6)" stroke-width="1"/>
+      <!-- Polo button placket -->
+      <rect x="88" y="118" width="4" height="18" rx="2" fill="rgba(255,255,255,.3)"/>
+      <!-- Jeans -->
+      <path id="fig-bottom" d="M62 188 L62 194 L74 194 L79 272 L102 272 L107 194 L118 194 L118 188 Z" fill="${c2}"/>
+      <!-- Jeans seams -->
+      <line x1="72" y1="196" x2="78" y2="270" stroke="rgba(255,255,255,.2)" stroke-width="1.2"/>
+      <line x1="108" y1="196" x2="102" y2="270" stroke="rgba(255,255,255,.2)" stroke-width="1.2"/>
+      <!-- Jeans back pocket hint -->
+      <rect x="64" y="200" width="14" height="10" rx="2" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+      <!-- Sneakers -->
+      <path id="fig-shoes" d="M62 272 Q60 280 78 282 Q86 283 90 280 L90 272 Z" fill="white"/>
+      <path d="M118 272 Q120 280 102 282 Q94 283 90 280 L90 272 Z" fill="white"/>
+      <path d="M62 272 L90 272" stroke="${c2}" stroke-width="2" opacity=".4"/>
+      <path d="M118 272 L90 272" stroke="${c2}" stroke-width="2" opacity=".4"/>
+      <!-- Sole -->
+      <path d="M62 278 Q70 282 90 282" stroke="#ddd" stroke-width="1.5" fill="none"/>
+      <path d="M118 278 Q110 282 90 282" stroke="#ddd" stroke-width="1.5" fill="none"/>`,
+
+    party:`
+      <!-- Black slim shirt -->
+      <path id="fig-top" d="M58 122 Q58 118 90 115 Q122 118 122 122 L118 190 L62 190 Z" fill="${c1}"/>
+      <!-- Open collar V -->
+      <line x1="90" y1="115" x2="83" y2="140" stroke="rgba(50,50,50,.6)" stroke-width="2"/>
+      <line x1="90" y1="115" x2="97" y2="140" stroke="rgba(50,50,50,.6)" stroke-width="2"/>
+      <!-- Gold chain -->
+      <path d="M80 126 Q90 136 100 126" stroke="#ffd700" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <!-- Chinos/dark pants -->
+      <path id="fig-bottom" d="M62 190 L62 195 L74 195 L79 272 L102 272 L107 195 L118 195 L118 190 Z" fill="${c2}"/>
+      <!-- Loafers -->
+      <path id="fig-shoes" d="M62 272 Q61 279 79 281 Q86 282 90 280 L90 272 Z" fill="${c3}"/>
+      <path d="M118 272 Q119 279 101 281 Q94 282 90 280 L90 272 Z" fill="${c3}"/>
+      <path d="M62 274 Q75 271 90 272" stroke="rgba(255,255,255,.3)" stroke-width="1" fill="none"/>
+      <path d="M118 274 Q105 271 90 272" stroke="rgba(255,255,255,.3)" stroke-width="1" fill="none"/>`,
+
+    wedding:`
+      <!-- Sherwani / suit jacket -->
+      <path id="fig-top" d="M56 120 Q57 116 90 113 Q123 116 124 120 L120 192 L60 192 Z" fill="${c1}"/>
+      <!-- Lapels -->
+      <polygon points="90,113 73,138 85,128" fill="${c2}" opacity=".85"/>
+      <polygon points="90,113 107,138 95,128" fill="${c2}" opacity=".85"/>
+      <!-- Pocket square -->
+      <polygon points="100,122 110,122 105,131" fill="white" opacity=".75"/>
+      <!-- Gold buttons -->
+      <circle cx="90" cy="132" r="3.5" fill="#d4a827"/>
+      <circle cx="90" cy="144" r="3.5" fill="#d4a827"/>
+      <circle cx="90" cy="156" r="3.5" fill="#d4a827"/>
+      <!-- Pants -->
+      <path id="fig-bottom" d="M60 192 L60 198 L74 198 L79 272 L102 272 L107 198 L120 198 L120 192 Z" fill="${c2}"/>
+      <!-- Dress shoes -->
+      <path id="fig-shoes" d="M60 272 Q59 280 79 282 Q86 283 90 280 L90 272 Z" fill="#1a1a1a"/>
+      <path d="M120 272 Q121 280 101 282 Q94 283 90 280 L90 272 Z" fill="#1a1a1a"/>
+      <path d="M62 272 Q75 269 90 271" stroke="rgba(255,255,255,.2)" stroke-width="1" fill="none"/>
+      <path d="M118 272 Q105 269 90 271" stroke="rgba(255,255,255,.2)" stroke-width="1" fill="none"/>`,
+
+    casual:`
+      <!-- Relaxed T-shirt -->
+      <path id="fig-top" d="M58 122 Q56 116 90 113 Q124 116 122 122 L118 188 L62 188 Z" fill="${c1}"/>
+      <!-- Crew neck -->
+      <path d="M80 113 Q90 122 100 113" stroke="rgba(0,0,0,.12)" stroke-width="2" fill="none"/>
+      <!-- Chinos -->
+      <path id="fig-bottom" d="M62 188 L62 194 L74 194 L79 272 L102 272 L107 194 L118 194 L118 188 Z" fill="${c2}"/>
+      <!-- Slip-ons -->
+      <path id="fig-shoes" d="M62 272 Q61 280 80 282 Q86 283 90 280 L90 272 Z" fill="${c3}"/>
+      <path d="M118 272 Q119 280 100 282 Q94 283 90 280 L90 272 Z" fill="${c3}"/>
+      <path d="M64 275 Q76 272 90 273" stroke="rgba(255,255,255,.25)" stroke-width="1" fill="none"/>
+      <path d="M116 275 Q104 272 90 273" stroke="rgba(255,255,255,.25)" stroke-width="1" fill="none"/>`
+  };
+
+  return `<svg viewBox="0 0 180 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="bodyGrad" cx="40%" cy="30%"><stop offset="0%" stop-color="${HEAD}"/><stop offset="100%" stop-color="${BODY_D}"/></radialGradient>
+      <radialGradient id="headGrad" cx="35%" cy="25%"><stop offset="0%" stop-color="white" stop-opacity=".7"/><stop offset="100%" stop-color="${HEAD_S}"/></radialGradient>
+      <filter id="gloss"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feOffset dx="-3" dy="-3"/><feComposite in2="SourceGraphic" operator="over"/></filter>
+    </defs>
+    <!-- Ground shadow -->
+    <ellipse cx="90" cy="288" rx="50" ry="8" fill="rgba(0,0,0,.1)"/>
+
+    <!-- LEFT ARM (back) -->
+    <path d="M62 122 Q48 130 44 155 Q42 168 46 180 Q50 186 56 186 Q60 178 58 165 Q58 148 66 138 Z" fill="${BODY_S}"/>
+    <!-- RIGHT ARM (back) -->
+    <path d="M118 122 Q132 130 136 155 Q138 168 134 180 Q130 186 124 186 Q120 178 122 165 Q122 148 114 138 Z" fill="${BODY_S}"/>
+
+    <!-- TORSO body base (muscular male) -->
+    <path d="M60 118 Q60 112 90 109 Q120 112 120 118 L118 192 Q110 196 90 197 Q70 196 62 192 Z" fill="url(#bodyGrad)"/>
+    <!-- Pectoral highlights -->
+    <ellipse cx="79" cy="135" rx="11" ry="8" fill="rgba(255,255,255,.12)" transform="rotate(-8,79,135)"/>
+    <ellipse cx="101" cy="135" rx="11" ry="8" fill="rgba(255,255,255,.12)" transform="rotate(8,101,135)"/>
+    <!-- Abdominal definition -->
+    <line x1="90" y1="150" x2="90" y2="190" stroke="rgba(0,0,0,.07)" stroke-width="2"/>
+    <path d="M78 158 Q90 155 102 158" stroke="rgba(0,0,0,.06)" stroke-width="1.5" fill="none"/>
+    <path d="M78 168 Q90 165 102 168" stroke="rgba(0,0,0,.06)" stroke-width="1.5" fill="none"/>
+    <path d="M78 178 Q90 175 102 178" stroke="rgba(0,0,0,.06)" stroke-width="1.5" fill="none"/>
+
+    <!-- LEFT ARM front -->
+    <path d="M62 122 Q50 132 46 158 Q44 170 48 182 Q52 188 58 186 Q62 178 60 162 Q60 144 68 134 Z" fill="${BODY}"/>
+    <ellipse cx="48" cy="183" rx="8" ry="9" fill="${BODY}"/><!-- left hand -->
+    <!-- RIGHT ARM front -->
+    <path d="M118 122 Q130 132 134 158 Q136 170 132 182 Q128 188 122 186 Q118 178 120 162 Q120 144 112 134 Z" fill="${BODY}"/>
+    <ellipse cx="132" cy="183" rx="8" ry="9" fill="${BODY}"/><!-- right hand -->
+
+    <!-- LEGS -->
+    <path d="M62 192 Q62 198 72 198 L78 288 L92 288 L92 198 L118 198 Q118 192 118 192 Z" fill="${BODY_S}"/>
+    <!-- Leg separation shading -->
+    <path d="M90 195 L90 288" stroke="rgba(0,0,0,.08)" stroke-width="3"/>
+    <!-- Knee definition -->
+    <ellipse cx="77" cy="242" rx="9" ry="6" fill="${BODY_D}" opacity=".5"/>
+    <ellipse cx="103" cy="242" rx="9" ry="6" fill="${BODY_D}" opacity=".5"/>
+    <!-- Calf definition -->
+    <ellipse cx="77" cy="265" rx="8" ry="12" fill="${BODY}" opacity=".4"/>
+    <ellipse cx="103" cy="265" rx="8" ry="12" fill="${BODY}" opacity=".4"/>
+
+    <!-- NECK -->
+    <path d="M82 109 Q82 96 90 93 Q98 96 98 109" fill="${BODY}"/>
+    <!-- Collarbone area -->
+    <path d="M68 116 Q90 110 112 116" stroke="rgba(0,0,0,.06)" stroke-width="1.5" fill="none"/>
+
+    <!-- HEAD — smooth oval, glossy (like the mannequin photo) -->
+    <ellipse cx="90" cy="72" rx="26" ry="30" fill="${HEAD}"/>
+    <ellipse cx="90" cy="72" rx="26" ry="30" fill="url(#headGrad)" opacity=".5"/>
+    <!-- Glossy highlight on head -->
+    <ellipse cx="80" cy="58" rx="10" ry="8" fill="white" opacity=".35" transform="rotate(-15,80,58)"/>
+    <!-- Subtle face line / brow ridge hint (featureless mannequin style) -->
+    <path d="M74 72 Q90 68 106 72" stroke="rgba(0,0,0,.06)" stroke-width="1" fill="none"/>
+    <!-- Shoulder shine -->
+    <ellipse cx="64" cy="125" rx="7" ry="4" fill="rgba(255,255,255,.3)" transform="rotate(-25,64,125)"/>
+    <ellipse cx="116" cy="125" rx="7" ry="4" fill="rgba(255,255,255,.3)" transform="rotate(25,116,125)"/>
+
+    <!-- OUTFIT LAYER -->
+    ${outfitLayers[occasion]||outfitLayers.casual}
+  </svg>`;
+}
+
+// ── FEMALE MANNEQUIN SVG ───────────────────────────────────────
+// Elegant S-pose, slim waist, graceful arms, featureless smooth oval head
+// (inspired by photo 1 — slight hip tilt, one arm bent at waist)
+function femaleFigureSVG(occasion, colors) {
+  const c1=colors.top, c2=colors.bottom, c3=colors.shoes;
+  const BODY='#ebebeb', BODY_S='#d8d8d8', BODY_D='#cccccc', HEAD='#f2f2f2', HEAD_S='#e2e2e2';
+
+  const outfitLayers = {
+    interview:`
+      <!-- Blazer body -->
+      <path id="fig-top" d="M63 118 Q63 114 90 111 Q117 114 117 118 L115 188 L65 188 Z" fill="${c2}"/>
+      <!-- Blouse underneath -->
+      <path d="M78 112 L78 188 L102 188 L102 112 Z" fill="${c1}" opacity=".88"/>
+      <!-- Blazer lapels -->
+      <polygon points="90,111 72,134 83,124" fill="${c2}"/>
+      <polygon points="90,111 108,134 97,124" fill="${c2}"/>
+      <!-- Blazer pocket hint -->
+      <rect x="67" y="158" width="14" height="8" rx="2" fill="rgba(0,0,0,.1)"/>
+      <!-- Pencil skirt -->
+      <path id="fig-bottom" d="M65 188 L64 195 L68 280 L112 280 L116 195 L115 188 Z" fill="${c2}"/>
+      <!-- Skirt hem shading -->
+      <path d="M68 278 Q90 282 112 278" stroke="rgba(0,0,0,.08)" stroke-width="1.5" fill="none"/>
+      <!-- Block heels -->
+      <path id="fig-shoes" d="M68 280 Q66 287 80 289 Q86 290 90 287 L90 280 Z" fill="${c3}"/>
+      <path d="M112 280 Q114 287 100 289 Q94 290 90 287 L90 280 Z" fill="${c3}"/>
+      <rect x="72" y="285" width="7" height="9" rx="1" fill="${c3}"/>
+      <rect x="101" y="285" width="7" height="9" rx="1" fill="${c3}"/>`,
+
+    college:`
+      <!-- Floral kurti -->
+      <path id="fig-top" d="M63 118 Q62 112 90 109 Q118 112 117 118 L115 186 L65 186 Z" fill="${c1}"/>
+      <!-- Floral pattern circles -->
+      <circle cx="77" cy="130" r="5" fill="${c2}" opacity=".5"/>
+      <circle cx="90" cy="126" r="4" fill="${c2}" opacity=".45"/>
+      <circle cx="103" cy="132" r="5" fill="${c2}" opacity=".5"/>
+      <circle cx="80" cy="150" r="4" fill="${c2}" opacity=".4"/>
+      <circle cx="100" cy="147" r="5" fill="${c2}" opacity=".5"/>
+      <circle cx="90" cy="162" r="4" fill="${c2}" opacity=".4"/>
+      <!-- Palazzo pants — wide flare -->
+      <path id="fig-bottom" d="M65 186 L56 282 L82 282 L90 228 L98 282 L124 282 L115 186 Z" fill="${c2}"/>
+      <!-- Palazzo shading -->
+      <path d="M57 278 Q72 274 90 276" stroke="rgba(255,255,255,.2)" stroke-width="1" fill="none"/>
+      <path d="M123 278 Q108 274 90 276" stroke="rgba(255,255,255,.2)" stroke-width="1" fill="none"/>
+      <!-- Sandals -->
+      <path id="fig-shoes" d="M56 282 Q55 288 72 290 Q80 291 84 288 L82 282 Z" fill="${c3}"/>
+      <path d="M124 282 Q125 288 108 290 Q100 291 96 288 L98 282 Z" fill="${c3}"/>
+      <!-- Tote bag on right arm -->
+      <rect x="118" y="152" width="24" height="32" rx="6" fill="${c2}" opacity=".8" stroke="${c1}" stroke-width="1.5"/>
+      <path d="M121 152 Q130 140 140 152" stroke="${c2}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+
+    party:`
+      <!-- Satin bodycon dress -->
+      <path id="fig-top" d="M68 116 Q65 140 62 192 Q68 204 90 205 Q112 204 118 192 Q115 140 112 116 Z" fill="${c1}"/>
+      <!-- Shimmer highlight on dress -->
+      <path d="M72 120 Q70 165 68 200" stroke="rgba(255,255,255,.3)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M108 120 Q110 165 112 200" stroke="rgba(255,255,255,.2)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- Dress skirt continuation -->
+      <path id="fig-bottom" d="M62 192 Q60 204 64 250 Q68 260 90 262 Q112 260 116 250 Q120 204 118 192 Z" fill="${c1}" opacity=".95"/>
+      <!-- Strappy heels -->
+      <path id="fig-shoes" d="M64 250 Q62 260 76 264 Q83 266 90 263 L90 250 Z" fill="${c3}"/>
+      <path d="M116 250 Q118 260 104 264 Q97 266 90 263 L90 250 Z" fill="${c3}"/>
+      <rect x="69" y="258" width="5" height="16" rx="2" fill="${c3}"/>
+      <rect x="106" y="258" width="5" height="16" rx="2" fill="${c3}"/>
+      <line x1="65" y1="255" x2="78" y2="251" stroke="${c3}" stroke-width="1.5"/>
+      <line x1="115" y1="255" x2="102" y2="251" stroke="${c3}" stroke-width="1.5"/>
+      <!-- Gold necklace -->
+      <path d="M76 125 Q90 135 104 125" stroke="#ffd700" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- Gold clutch -->
+      <rect x="118" y="170" width="28" height="18" rx="7" fill="#ffd700" opacity=".85"/>
+      <circle cx="144" cy="179" r="3.5" fill="#c4a000"/>`,
+
+    wedding:`
+      <!-- Embroidered blouse -->
+      <path id="fig-top" d="M66 114 Q66 110 90 107 Q114 110 114 114 L112 162 L68 162 Z" fill="${c1}"/>
+      <!-- Gold embroidery border on blouse -->
+      <path d="M68 158 L112 158" stroke="#d4a827" stroke-width="4"/>
+      <path d="M68 152 Q90 148 112 152" stroke="#d4a827" stroke-width="2" fill="none" opacity=".6"/>
+      <!-- Lehenga — full flared skirt -->
+      <path id="fig-bottom" d="M70 160 L42 285 L138 285 L110 160 Z" fill="${c2}"/>
+      <!-- Skirt panels -->
+      <line x1="68" y1="165" x2="48" y2="282" stroke="rgba(255,255,255,.12)" stroke-width="2"/>
+      <line x1="90" y1="162" x2="90" y2="284" stroke="rgba(255,255,255,.1)" stroke-width="2"/>
+      <line x1="112" y1="165" x2="132" y2="282" stroke="rgba(255,255,255,.12)" stroke-width="2"/>
+      <!-- Gold border on lehenga hem -->
+      <path d="M42 285 L138 285" stroke="#d4a827" stroke-width="5"/>
+      <path d="M44 275 Q90 270 136 275" stroke="#d4a827" stroke-width="2.5" fill="none" opacity=".7"/>
+      <!-- Dupatta drape -->
+      <path d="M66 116 Q48 165 52 218" stroke="${c1}" stroke-width="12" fill="none" stroke-linecap="round" opacity=".55"/>
+      <!-- Heels -->
+      <path id="fig-shoes" d="M68 283 Q66 290 82 292 Q88 293 90 290 L90 283 Z" fill="${c3}"/>
+      <path d="M112 283 Q114 290 98 292 Q92 293 90 290 L90 283 Z" fill="${c3}"/>
+      <rect x="74" y="288" width="6" height="10" rx="2" fill="${c3}"/>
+      <rect x="100" y="288" width="6" height="10" rx="2" fill="${c3}"/>
+      <!-- Necklace -->
+      <path d="M74 122 Q90 132 106 122" stroke="#d4a827" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="90" cy="132" r="5" fill="#d4a827"/>
+      <!-- Bindi -->
+      <circle cx="90" cy="61" r="3.5" fill="${c1}"/>
+      <!-- Jhumka earrings -->
+      <circle cx="66" cy="80" r="5" fill="#d4a827"/>
+      <circle cx="66" cy="91" r="8" fill="#d4a827" opacity=".8"/>
+      <circle cx="114" cy="80" r="5" fill="#d4a827"/>
+      <circle cx="114" cy="91" r="8" fill="#d4a827" opacity=".8"/>`,
+
+    casual:`
+      <!-- Co-ord crop top -->
+      <path id="fig-top" d="M66 116 Q65 112 90 109 Q115 112 114 116 L112 175 L68 175 Z" fill="${c1}"/>
+      <!-- Scoop neck -->
+      <path d="M79 111 Q90 120 101 111" fill="${c1}" stroke="rgba(0,0,0,.1)" stroke-width="1"/>
+      <!-- High waist jeans -->
+      <path id="fig-bottom" d="M68 174 L66 182 L68 280 L90 280 L112 280 L114 182 L112 174 Z" fill="${c2}"/>
+      <path d="M90 178 L90 280" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+      <!-- Belt -->
+      <rect x="68" y="172" width="44" height="8" rx="3" fill="${c1}" opacity=".7"/>
+      <!-- Sneakers -->
+      <path id="fig-shoes" d="M68 280 Q66 288 82 290 Q88 291 90 288 L90 280 Z" fill="white"/>
+      <path d="M112 280 Q114 288 98 290 Q92 291 90 288 L90 280 Z" fill="white"/>
+      <path d="M68 280 L90 280" stroke="${c2}" stroke-width="2" opacity=".35"/>
+      <path d="M112 280 L90 280" stroke="${c2}" stroke-width="2" opacity=".35"/>
+      <path d="M69 285 Q80 282 90 283" stroke="#ddd" stroke-width="1.5" fill="none"/>
+      <path d="M111 285 Q100 282 90 283" stroke="#ddd" stroke-width="1.5" fill="none"/>`
+  };
+
+  return `<svg viewBox="0 0 180 310" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="fbodyGrad" cx="38%" cy="28%"><stop offset="0%" stop-color="white" stop-opacity=".5"/><stop offset="100%" stop-color="${BODY_D}"/></radialGradient>
+      <radialGradient id="fheadGrad" cx="33%" cy="22%"><stop offset="0%" stop-color="white" stop-opacity=".6"/><stop offset="100%" stop-color="${HEAD_S}"/></radialGradient>
+    </defs>
+    <!-- Ground shadow -->
+    <ellipse cx="90" cy="300" rx="50" ry="7" fill="rgba(0,0,0,.08)"/>
+
+    <!-- LEFT ARM back -->
+    <path d="M66 118 Q52 128 48 158 Q46 174 50 186 Q54 194 60 192 Q62 182 62 166 Q64 148 72 134 Z" fill="${BODY_S}"/>
+    <!-- RIGHT ARM back (bent at waist — S pose) -->
+    <path d="M114 118 Q118 130 120 152 Q120 164 118 174 Q116 180 112 178" fill="none" stroke="${BODY_S}" stroke-width="14" stroke-linecap="round"/>
+
+    <!-- TORSO — slim female, waist nipped -->
+    <path d="M66 114 Q66 108 90 105 Q114 108 114 114 L112 192 Q106 200 90 202 Q74 200 68 192 Z" fill="${BODY}" style="filter:url(#fbodyGrad)"/>
+    <path d="M66 114 Q66 108 90 105 Q114 108 114 114 L112 192 Q106 200 90 202 Q74 200 68 192 Z" fill="url(#fbodyGrad)" opacity=".4"/>
+    <!-- Waist nip -->
+    <path d="M68 168 Q74 163 90 161 Q106 163 112 168" stroke="rgba(0,0,0,.05)" stroke-width="2" fill="none"/>
+
+    <!-- LEFT ARM front -->
+    <path d="M66 118 Q54 128 50 160 Q48 174 52 188 Q56 196 62 194 Q64 184 64 168 Q66 150 74 136 Z" fill="${BODY}"/>
+    <ellipse cx="52" cy="188" rx="7" ry="8" fill="${BODY}"/>
+    <!-- RIGHT ARM front (bent, resting on hip) -->
+    <path d="M114 118 Q120 128 122 150 Q122 164 120 174 Q118 180 114 178 Q112 172 114 162 Q114 145 110 132 Z" fill="${BODY}"/>
+    <ellipse cx="120" cy="175" rx="7" ry="8" fill="${BODY}"/>
+
+    <!-- LEGS — slim, slight cross (S-pose weight shift) -->
+    <path d="M68 196 Q70 202 76 202 L82 296 L98 296 L92 202 L112 202 Q112 196 112 196 Z" fill="${BODY_S}"/>
+    <!-- Leg sheen -->
+    <path d="M78 205 L83 293" stroke="rgba(255,255,255,.22)" stroke-width="2" fill="none"/>
+    <path d="M100 205 L95 293" stroke="rgba(255,255,255,.18)" stroke-width="2" fill="none"/>
+    <!-- Knee hints -->
+    <ellipse cx="80" cy="252" rx="8" ry="5" fill="${BODY_D}" opacity=".45"/>
+    <ellipse cx="96" cy="252" rx="8" ry="5" fill="${BODY_D}" opacity=".45"/>
+
+    <!-- NECK -->
+    <path d="M83 105 Q83 92 90 89 Q97 92 97 105" fill="${BODY}"/>
+    <!-- Décolletage curve -->
+    <path d="M70 114 Q90 108 110 114" stroke="rgba(0,0,0,.05)" stroke-width="1.5" fill="none"/>
+
+    <!-- HEAD — smooth elongated oval, elegant (like mannequin photo) -->
+    <ellipse cx="90" cy="68" rx="23" ry="27" fill="${HEAD}"/>
+    <ellipse cx="90" cy="68" rx="23" ry="27" fill="url(#fheadGrad)" opacity=".5"/>
+    <!-- Gloss highlight on head -->
+    <ellipse cx="81" cy="56" rx="9" ry="7" fill="white" opacity=".4" transform="rotate(-12,81,56)"/>
+    <!-- Chin line hint -->
+    <path d="M78 82 Q90 87 102 82" stroke="rgba(0,0,0,.05)" stroke-width="1" fill="none"/>
+    <!-- Shoulder highlights -->
+    <ellipse cx="68" cy="119" rx="8" ry="4" fill="rgba(255,255,255,.35)" transform="rotate(-20,68,119)"/>
+    <ellipse cx="112" cy="119" rx="8" ry="4" fill="rgba(255,255,255,.35)" transform="rotate(20,112,119)"/>
+
+    <!-- OUTFIT LAYER -->
+    ${outfitLayers[occasion]||outfitLayers.casual}
+  </svg>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDER FIGURE + inject into DOM
+// ══════════════════════════════════════════════════════════════
+function renderFigure(gender, occasion, colors) {
+  const wrap = document.getElementById('figure-svg-wrap');
+  const tag  = document.getElementById('figure-tag');
+  wrap.innerHTML = gender==='male'
+    ? maleFigureSVG(occasion, colors)
+    : femaleFigureSVG(occasion, colors);
+  tag.textContent = occasion.charAt(0).toUpperCase()+occasion.slice(1)+' Look';
+}
+
+// ══════════════════════════════════════════════════════════════
+// COLOUR PART SELECTOR (top / bottom / shoes)
+// ══════════════════════════════════════════════════════════════
+function selectPart(btn, part) {
+  document.querySelectorAll('.part-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  currentPart = part;
+}
+
+// Mini palette definition — 30 fashion colours
+const miniPalette = [
+  '#1a1a1a','#2c3e50','#34495e','#708090','#7f8c8d','#bdc3c7','#ffffff',
+  '#c0392b','#e74c3c','#e67e22','#f39c12','#ffd700','#f1c40f','#e1a817',
+  '#27ae60','#50c878','#2ecc71','#a8b89a','#16a085','#008080',
+  '#2980b9','#0047ab','#3498db','#001f5b','#8e44ad','#b57bee',
+  '#d35400','#b7410e','#e8c5b8','#dcb0b0','#f4b8c1','#c4a882',
+  '#a8b89a','#f5e6ca','#c19a6b','#b08d6b','#800020','#98d8c8'
+];
+
+function buildMiniPalette() {
+  const el = document.getElementById('mini-palette');
+  el.innerHTML='';
+  miniPalette.forEach(hex=>{
+    const d=document.createElement('div');
+    d.className='mini-swatch';
+    d.style.background=hex;
+    d.title=hex;
+    d.onclick=()=>applyCustomColor(hex);
+    el.appendChild(d);
+  });
+}
+
+function applyCustomColor(hex) {
+  figureColors[currentPart]=hex;
+  // Update selected state on mini swatches
+  document.querySelectorAll('.mini-swatch').forEach(s=>{
+    s.classList.toggle('selected', s.style.background===hex||s.title===hex);
+  });
+  document.getElementById('custom-color-picker').value = hex;
+  // Re-render figure with new colours
+  if(currentGender&&currentOccasion) renderFigure(currentGender,currentOccasion,figureColors);
+}
+
+// ══════════════════════════════════════════════════════════════
+// RULE-BASED RECOMMENDATION ENGINE
+// ══════════════════════════════════════════════════════════════
+const outfitRules = {
+  male:{
+    interview:{icon:"👔",outfit:"Light blue formal shirt + dark navy/charcoal trousers + leather oxford shoes. Keep accessories minimal — a simple wristwatch works well.",colours:["#aec6cf","#2c3e50","#ffffff","#8b7355"],colourNames:["Light Blue","Charcoal","White","Brown"]},
+    college:{icon:"🎒",outfit:"White or pastel polo shirt + slim-fit jeans + white sneakers. A casual backpack completes the look.",colours:["#ffffff","#4a90d9","#1a1a2e","#f5f5f5"],colourNames:["White","Blue","Dark","Light Grey"]},
+    party:{icon:"🕺",outfit:"Black slim-fit shirt + dark jeans or chinos + loafers. Add a bold watch or chain for style.",colours:["#1a1a1a","#c0392b","#7f8c8d","#f39c12"],colourNames:["Black","Red","Grey","Gold"]},
+    wedding:{icon:"🤵",outfit:"Cream sherwani or navy 3-piece suit. Pocket square and dress shoes essential.",colours:["#f5f0e8","#2c3e50","#c4a882","#8e44ad"],colourNames:["Ivory","Navy","Gold","Purple"]},
+    casual:{icon:"😎",outfit:"Comfortable t-shirt or henley + chinos + slip-on shoes or sneakers. Relaxed and effortless.",colours:["#7fb3d3","#e8d5b7","#a9a9a9","#6b8e23"],colourNames:["Sky Blue","Beige","Grey","Olive"]}
+  },
+  female:{
+    interview:{icon:"💼",outfit:"White blouse + formal trousers or pencil skirt + block heels. A structured blazer adds confidence.",colours:["#ffffff","#2c3e50","#e8c5b8","#708090"],colourNames:["White","Dark Navy","Blush","Slate Grey"]},
+    college:{icon:"📚",outfit:"Floral kurti with palazzo pants + sandals or flats. Fun tote bag optional.",colours:["#ff9eb5","#ffd1a9","#c8e6c9","#fff9c4"],colourNames:["Pink","Peach","Mint","Pastel Yellow"]},
+    party:{icon:"💃",outfit:"Black satin dress + gold accessories + strappy heels. Statement earrings and a clutch bag.",colours:["#1a1a1a","#c0392b","#ffd700","#8e44ad"],colourNames:["Black","Red","Gold","Purple"]},
+    wedding:{icon:"👰",outfit:"Silk saree or lehenga in red/pink/royal blue. Intricate jewellery and embroidered heels.",colours:["#c0392b","#e91e8c","#1565c0","#ffd700"],colourNames:["Red","Magenta","Royal Blue","Gold"]},
+    casual:{icon:"🌸",outfit:"Co-ord set or high-waist jeans + tucked-in top + sneakers or kolhapuri sandals. Minimal accessories.",colours:["#e8c5b8","#a8d8b9","#f5e6ca","#b0c4de"],colourNames:["Blush","Sage","Cream","Light Blue"]}
+  }
+};
+
+const fabricRules = {
+  hot:"🌡️ Cotton & Linen — lightweight and breathable, keep you cool in warm weather.",
+  moderate:"🌤️ Denim, Cotton Blends & Rayon — versatile mid-weight fabrics for all-day comfort.",
+  cold:"❄️ Wool, Fleece & Thermal Knits — thick insulating fabrics that trap warmth."
+};
+
+function getRecommendation() {
+  const gender=document.getElementById('gender').value;
+  const occasion=document.getElementById('occasion').value;
+  const weather=document.getElementById('weather').value;
+  if(!gender||!occasion||!weather){alert("Please select all three options.");return;}
+
+  const rule=outfitRules[gender][occasion];
+  currentGender=gender; currentOccasion=occasion;
+
+  // Set initial figure colours from rule
+  figureColors={top:rule.colours[0]||'#aec6cf', bottom:rule.colours[1]||'#2c3e50', shoes:rule.colours[3]||'#8b7355'};
+
+  document.getElementById('res-icon').textContent=rule.icon;
+  document.getElementById('res-outfit').textContent=rule.outfit;
+  document.getElementById('res-colour-text').textContent=rule.colourNames.join(', ');
+
+  const sc=document.getElementById('res-swatches');
+  sc.innerHTML='';
+  rule.colours.forEach((hex,i)=>{const d=document.createElement('div');d.className='swatch';d.style.background=hex;d.title=rule.colourNames[i];sc.appendChild(d);});
+
+  document.getElementById('res-fabric').textContent=fabricRules[weather];
+  document.getElementById('result').style.display='block';
+  renderFigure(gender,occasion,figureColors);
+  buildMiniPalette();
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+
+  saveToStorage('occasion',occasion);
+  saveToStorage('gender',gender);
+  saveToStorage('weather',weather);
+}
+
+// ══════════════════════════════════════════════════════════════
+// EXTENDED COLOUR MATCHING TOOL — 20+ colours
+// ══════════════════════════════════════════════════════════════
+const colourData = {
+  black:{hex:"#1a1a1a",name:"Black",matches:[{name:"White",hex:"#ffffff"},{name:"Grey",hex:"#9e9e9e"},{name:"Beige",hex:"#d4b896"},{name:"Red",hex:"#c0392b"},{name:"Gold",hex:"#ffd700"},{name:"Cobalt",hex:"#0047ab"}],tip:"The ultimate neutral — pairs with almost anything. Contrast with white for crisp professionalism, or gold for glamour."},
+  white:{hex:"#f5f5f5",name:"White",matches:[{name:"Navy",hex:"#001f5b"},{name:"Black",hex:"#1a1a1a"},{name:"Blush Pink",hex:"#f4b8c1"},{name:"Mint",hex:"#98d8c8"},{name:"Tan",hex:"#d2b48c"},{name:"Cobalt",hex:"#0047ab"}],tip:"White is a blank canvas — it elevates every colour it touches. Navy + white is a timeless classic."},
+  navy:{hex:"#001f5b",name:"Navy Blue",matches:[{name:"White",hex:"#ffffff"},{name:"Beige",hex:"#d4b896"},{name:"Gold",hex:"#ffd700"},{name:"Light Grey",hex:"#d0d0d0"},{name:"Red",hex:"#c0392b"},{name:"Coral",hex:"#ff7f7f"}],tip:"Navy is sophisticated and versatile — the professional's go-to. It pairs strikingly with gold for events."},
+  grey:{hex:"#808080",name:"Grey",matches:[{name:"White",hex:"#ffffff"},{name:"Black",hex:"#1a1a1a"},{name:"Navy",hex:"#001f5b"},{name:"Burgundy",hex:"#800020"},{name:"Blush",hex:"#e8c5b8"},{name:"Yellow",hex:"#f9e03b"}],tip:"Grey is the quiet sophisticate — it grounds bolder colours and creates elegant monochromatic looks."},
+  red:{hex:"#c0392b",name:"Red",matches:[{name:"Black",hex:"#1a1a1a"},{name:"White",hex:"#ffffff"},{name:"Grey",hex:"#9e9e9e"},{name:"Navy",hex:"#001f5b"},{name:"Gold",hex:"#ffd700"},{name:"Cream",hex:"#f5f0e8"}],tip:"Red is bold and eye-catching. Keep the rest neutral to let red dominate, or pair with black for power."},
+  blue:{hex:"#2e86de",name:"Blue",matches:[{name:"White",hex:"#ffffff"},{name:"Brown",hex:"#8b6914"},{name:"Grey",hex:"#9e9e9e"},{name:"Khaki",hex:"#c3b091"},{name:"Coral",hex:"#ff7f7f"},{name:"Cream",hex:"#f5f0e8"}],tip:"Blue is versatile and calming — navy with white is timeless; sky blue with earthy tones feels relaxed."},
+  green:{hex:"#27ae60",name:"Green",matches:[{name:"White",hex:"#ffffff"},{name:"Khaki",hex:"#c3b091"},{name:"Brown",hex:"#8b6914"},{name:"Beige",hex:"#d4b896"},{name:"Navy",hex:"#001f5b"},{name:"Coral",hex:"#ff7f7f"}],tip:"Green evokes nature. Olive and khaki feel grounded; pair bright green with white for fresh energy."},
+  beige:{hex:"#d4b896",name:"Beige",matches:[{name:"White",hex:"#ffffff"},{name:"Brown",hex:"#8b4513"},{name:"Black",hex:"#1a1a1a"},{name:"Olive",hex:"#6b8e23"},{name:"Soft Pink",hex:"#f4b8c1"},{name:"Navy",hex:"#001f5b"}],tip:"Beige is warm and sophisticated — a soft neutral that blends easily with both deep and pastel tones."},
+  burgundy:{hex:"#800020",name:"Burgundy",matches:[{name:"White",hex:"#ffffff"},{name:"Ivory",hex:"#f5f0e8"},{name:"Grey",hex:"#9e9e9e"},{name:"Camel",hex:"#c19a6b"},{name:"Navy",hex:"#001f5b"},{name:"Gold",hex:"#ffd700"}],tip:"Burgundy is rich and romantic — perfect for autumn. Ivory softens it; navy creates a bold power combo."},
+  blush:{hex:"#f4b8c1",name:"Blush Pink",matches:[{name:"White",hex:"#ffffff"},{name:"Nude",hex:"#e3baa0"},{name:"Gold",hex:"#ffd700"},{name:"Grey",hex:"#9e9e9e"},{name:"Charcoal",hex:"#2c2c2c"},{name:"Mint",hex:"#98d8c8"}],tip:"Blush is soft and feminine — it glows with gold jewellery, and charcoal creates a striking modern contrast."},
+  yellow:{hex:"#f9e03b",name:"Yellow",matches:[{name:"White",hex:"#ffffff"},{name:"Navy",hex:"#001f5b"},{name:"Grey",hex:"#9e9e9e"},{name:"Black",hex:"#1a1a1a"},{name:"Purple",hex:"#6a0dad"},{name:"Coral",hex:"#ff7f7f"}],tip:"Yellow is energetic and joyful — navy tones it down elegantly; black makes it graphic and editorial."},
+  orange:{hex:"#e67e22",name:"Orange",matches:[{name:"White",hex:"#ffffff"},{name:"Navy",hex:"#001f5b"},{name:"Brown",hex:"#8b4513"},{name:"Cream",hex:"#f5f0e8"},{name:"Black",hex:"#1a1a1a"},{name:"Olive",hex:"#6b8e23"}],tip:"Orange is warm and vibrant — navy is its classic complement; earth tones keep it grounded."},
+  purple:{hex:"#8e44ad",name:"Purple",matches:[{name:"White",hex:"#ffffff"},{name:"Gold",hex:"#ffd700"},{name:"Grey",hex:"#9e9e9e"},{name:"Black",hex:"#1a1a1a"},{name:"Blush",hex:"#f4b8c1"},{name:"Mint",hex:"#98d8c8"}],tip:"Purple is regal and creative — gold makes it luxurious; white keeps it fresh and approachable."},
+  brown:{hex:"#8b4513",name:"Brown",matches:[{name:"Beige",hex:"#d4b896"},{name:"White",hex:"#ffffff"},{name:"Cream",hex:"#f5f0e8"},{name:"Rust",hex:"#b7410e"},{name:"Olive",hex:"#6b8e23"},{name:"Sky Blue",hex:"#87ceeb"}],tip:"Brown is earthy and dependable — beige creates a warm monochromatic look; sky blue adds a fresh pop."},
+  olive:{hex:"#6b8e23",name:"Olive",matches:[{name:"White",hex:"#ffffff"},{name:"Beige",hex:"#d4b896"},{name:"Brown",hex:"#8b4513"},{name:"Black",hex:"#1a1a1a"},{name:"Rust",hex:"#b7410e"},{name:"Cream",hex:"#f5f0e8"}],tip:"Olive is effortlessly cool — earth tones create an outdoorsy palette; rust adds warmth and spice."},
+  teal:{hex:"#008080",name:"Teal",matches:[{name:"White",hex:"#ffffff"},{name:"Gold",hex:"#ffd700"},{name:"Coral",hex:"#ff7f7f"},{name:"Navy",hex:"#001f5b"},{name:"Cream",hex:"#f5f0e8"},{name:"Grey",hex:"#9e9e9e"}],tip:"Teal is striking and unique — gold jewellery is a match made in heaven; coral creates a vibrant contrast."},
+  coral:{hex:"#ff7f7f",name:"Coral",matches:[{name:"White",hex:"#ffffff"},{name:"Navy",hex:"#001f5b"},{name:"Gold",hex:"#ffd700"},{name:"Teal",hex:"#008080"},{name:"Beige",hex:"#d4b896"},{name:"Ivory",hex:"#f5f0e8"}],tip:"Coral is warm and playful — navy grounds it immediately; teal creates a vibrant complementary pairing."},
+  mint:{hex:"#98d8c8",name:"Mint",matches:[{name:"White",hex:"#ffffff"},{name:"Coral",hex:"#ff7f7f"},{name:"Gold",hex:"#ffd700"},{name:"Navy",hex:"#001f5b"},{name:"Blush",hex:"#f4b8c1"},{name:"Grey",hex:"#9e9e9e"}],tip:"Mint is fresh and calming — coral creates an energetic summer vibe; blush keeps it soft and dreamy."},
+  ivory:{hex:"#f5f0e8",name:"Ivory",matches:[{name:"Camel",hex:"#c19a6b"},{name:"Brown",hex:"#8b4513"},{name:"Gold",hex:"#ffd700"},{name:"Burgundy",hex:"#800020"},{name:"Dusty Rose",hex:"#dcb0b0"},{name:"Navy",hex:"#001f5b"}],tip:"Ivory is warmer than white — it creates beautiful monochromatic looks with camel and gold tones."},
+  gold:{hex:"#ffd700",name:"Gold",matches:[{name:"Black",hex:"#1a1a1a"},{name:"White",hex:"#ffffff"},{name:"Navy",hex:"#001f5b"},{name:"Burgundy",hex:"#800020"},{name:"Emerald",hex:"#50c878"},{name:"Purple",hex:"#8e44ad"}],tip:"Gold is luxurious and festive — it elevates every combination. Black + gold is eternally glamorous."},
+  pink:{hex:"#e91e8c",name:"Hot Pink",matches:[{name:"Black",hex:"#1a1a1a"},{name:"White",hex:"#ffffff"},{name:"Navy",hex:"#001f5b"},{name:"Gold",hex:"#ffd700"},{name:"Cobalt",hex:"#0047ab"},{name:"Grey",hex:"#9e9e9e"}],tip:"Hot pink is bold and unapologetic — black keeps it chic; cobalt blue creates an electrifying contrast."},
+  lavender:{hex:"#b57bee",name:"Lavender",matches:[{name:"White",hex:"#ffffff"},{name:"Grey",hex:"#9e9e9e"},{name:"Dusty Rose",hex:"#dcb0b0"},{name:"Sage",hex:"#a8b89a"},{name:"Cream",hex:"#f5f0e8"},{name:"Gold",hex:"#ffd700"}],tip:"Lavender is soft and romantic — dusty rose creates a dreamy pastel palette; sage adds a botanical feel."},
+  rust:{hex:"#b7410e",name:"Rust",matches:[{name:"Cream",hex:"#f5f0e8"},{name:"Olive",hex:"#6b8e23"},{name:"Brown",hex:"#8b4513"},{name:"Beige",hex:"#d4b896"},{name:"Navy",hex:"#001f5b"},{name:"Gold",hex:"#ffd700"}],tip:"Rust is warm, earthy and on-trend — olive and beige are its natural companions for an autumnal look."},
+  cobalt:{hex:"#0047ab",name:"Cobalt Blue",matches:[{name:"White",hex:"#ffffff"},{name:"Gold",hex:"#ffd700"},{name:"Red",hex:"#c0392b"},{name:"Grey",hex:"#9e9e9e"},{name:"Coral",hex:"#ff7f7f"},{name:"Black",hex:"#1a1a1a"}],tip:"Cobalt is electric and bold — white and gold elevate it; red creates a striking power combination."},
+  emerald:{hex:"#50c878",name:"Emerald",matches:[{name:"Gold",hex:"#ffd700"},{name:"White",hex:"#ffffff"},{name:"Black",hex:"#1a1a1a"},{name:"Cream",hex:"#f5f0e8"},{name:"Navy",hex:"#001f5b"},{name:"Burgundy",hex:"#800020"}],tip:"Emerald is lush and luxurious — gold jewellery is its best friend; black makes it look incredibly chic."},
+  dustyrose:{hex:"#dcb0b0",name:"Dusty Rose",matches:[{name:"White",hex:"#ffffff"},{name:"Ivory",hex:"#f5f0e8"},{name:"Lavender",hex:"#b57bee"},{name:"Sage",hex:"#a8b89a"},{name:"Grey",hex:"#9e9e9e"},{name:"Gold",hex:"#ffd700"}],tip:"Dusty rose is vintage-romantic — lavender creates a dreamy palette; sage adds a botanical, airy feel."},
+  camel:{hex:"#c19a6b",name:"Camel",matches:[{name:"White",hex:"#ffffff"},{name:"Black",hex:"#1a1a1a"},{name:"Cream",hex:"#f5f0e8"},{name:"Burgundy",hex:"#800020"},{name:"Navy",hex:"#001f5b"},{name:"Brown",hex:"#8b4513"}],tip:"Camel is effortlessly polished — black creates a sleek contrast; burgundy makes it feel luxurious and rich."},
+  sage:{hex:"#a8b89a",name:"Sage Green",matches:[{name:"White",hex:"#ffffff"},{name:"Cream",hex:"#f5f0e8"},{name:"Dusty Rose",hex:"#dcb0b0"},{name:"Beige",hex:"#d4b896"},{name:"Brown",hex:"#8b4513"},{name:"Lavender",hex:"#b57bee"}],tip:"Sage is muted, calming and very on-trend — earthy tones keep it grounded; dusty rose makes it dreamy."},
+  mustard:{hex:"#e1a817",name:"Mustard",matches:[{name:"White",hex:"#ffffff"},{name:"Black",hex:"#1a1a1a"},{name:"Brown",hex:"#8b4513"},{name:"Olive",hex:"#6b8e23"},{name:"Navy",hex:"#001f5b"},{name:"Burgundy",hex:"#800020"}],tip:"Mustard is bold and autumnal — navy gives it a preppy edge; brown and olive create a rich earthy palette."},
+  slate:{hex:"#708090",name:"Slate Grey",matches:[{name:"White",hex:"#ffffff"},{name:"Blush",hex:"#f4b8c1"},{name:"Navy",hex:"#001f5b"},{name:"Coral",hex:"#ff7f7f"},{name:"Gold",hex:"#ffd700"},{name:"Black",hex:"#1a1a1a"}],tip:"Slate is sophisticated and modern — blush softens it beautifully; coral adds an unexpected pop of warmth."}
+};
+
+let activeBaseKey = null;
+
+function handleHexInput(val) {
+  if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+    document.getElementById('global-custom-color').value = val;
+  }
+}
+
+function applyGlobalCustomColor() {
+  const hex = document.getElementById('global-custom-color').value;
+  const name = document.getElementById('global-hex-input').value || hex;
+  // De-select swatches
+  document.querySelectorAll('.base-swatch-btn').forEach(b=>b.classList.remove('active'));
+  activeBaseKey = null;
+  document.getElementById('colour-preview').style.background = hex;
+  document.getElementById('selected-colour-name').textContent = name.startsWith('#') ? hex : name;
+  // Generate complementary colours algorithmically
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  const compR=(255-r),compG=(255-g),compB=(255-b);
+  const compHex='#'+[compR,compG,compB].map(v=>v.toString(16).padStart(2,'0')).join('');
+  const analogues=[
+    {name:'White',hex:'#ffffff'},{name:'Black',hex:'#1a1a1a'},
+    {name:'Complement',hex:compHex},{name:'Ivory',hex:'#f5f0e8'},
+    {name:'Navy',hex:'#001f5b'},{name:'Gold',hex:'#ffd700'}
+  ];
+  const chips=document.getElementById('match-chips');
+  chips.innerHTML='';
+  analogues.forEach((m,i)=>{
+    const c=document.createElement('div');
+    c.className='match-chip';c.style.animationDelay=(i*.08)+'s';
+    c.innerHTML=`<div class="match-chip-dot" style="background:${m.hex};"></div><span>${m.name}</span>`;
+    chips.appendChild(c);
+  });
+  document.getElementById('pair-tip').textContent='💡 Custom colour selected. Try pairing with neutral tones or the complementary colour shown above for the most harmonious look.';
+  document.getElementById('match-output').style.display='block';
+}
+
+function buildBasePalette() {
+  const grid = document.getElementById('base-palette-grid');
+  Object.entries(colourData).forEach(([key,val])=>{
+    const btn = document.createElement('div');
+    btn.className='base-swatch-btn';
+    btn.style.background=val.hex;
+    btn.title=val.name;
+    btn.onclick=()=>showMatches(key,btn);
+    grid.appendChild(btn);
+  });
+}
+
+function showMatches(key, btn) {
+  // De-select previous
+  document.querySelectorAll('.base-swatch-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  activeBaseKey = key;
+
+  const data = colourData[key];
+  document.getElementById('colour-preview').style.background=data.hex;
+  document.getElementById('selected-colour-name').textContent=data.name;
+
+  const chips=document.getElementById('match-chips');
+  chips.innerHTML='';
+  data.matches.forEach((m,i)=>{
+    const c=document.createElement('div');
+    c.className='match-chip';c.style.animationDelay=(i*.08)+'s';
+    c.innerHTML=`<div class="match-chip-dot" style="background:${m.hex};"></div><span>${m.name}</span>`;
+    chips.appendChild(c);
+  });
+  document.getElementById('pair-tip').textContent='💡 Style tip: '+data.tip;
+  document.getElementById('match-output').style.display='block';
+  saveToStorage('colour',key);
+}
+
+// ══════════════════════════════════════════════════════════════
+// LOCAL STORAGE — store user selections for analytics
+// ══════════════════════════════════════════════════════════════
+function saveToStorage(key,value){
+  const k='ww_'+key;
+  let arr=JSON.parse(localStorage.getItem(k)||'[]');
+  arr.push(value);
+  localStorage.setItem(k,JSON.stringify(arr));
+}
+function getFromStorage(key){return JSON.parse(localStorage.getItem('ww_'+key)||'[]');}
+function countFrequency(arr){return arr.reduce((a,v)=>{a[v]=(a[v]||0)+1;return a;},{});}
+
+// ══════════════════════════════════════════════════════════════
+// CHART.JS ANALYTICS
+// ══════════════════════════════════════════════════════════════
+let barChartInstance=null,pieChartInstance=null;
+
+function loadCharts(){
+  const occasions=getFromStorage('occasion');
+  const occFreq=countFrequency(occasions);
+  const bL=Object.keys(occFreq).map(o=>o.charAt(0).toUpperCase()+o.slice(1));
+  const bD=Object.values(occFreq);
+  const bc=document.getElementById('barChart'),bnd=document.getElementById('bar-no-data');
+  if(bL.length===0){bc.style.display='none';bnd.style.display='block';}
+  else{bc.style.display='block';bnd.style.display='none';
+    if(barChartInstance)barChartInstance.destroy();
+    barChartInstance=new Chart(bc,{type:'bar',data:{labels:bL,datasets:[{label:'Times Selected',data:bD,backgroundColor:['#c4785a','#a8b89a','#d4c5b0','#e8c5b8','#7a9e7e'],borderRadius:8,borderSkipped:false}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1},grid:{color:'#f0ebe4'}},x:{grid:{display:false}}}}});}
+
+  const colours=getFromStorage('colour');
+  const colFreq=countFrequency(colours);
+  const pL=Object.keys(colFreq).map(c=>colourData[c]?colourData[c].name:c);
+  const pD=Object.values(colFreq);
+  const pBg=Object.keys(colFreq).map(c=>colourData[c]?colourData[c].hex:'#999');
+  const pc=document.getElementById('pieChart'),pnd=document.getElementById('pie-no-data');
+  if(pL.length===0){pc.style.display='none';pnd.style.display='block';}
+  else{pc.style.display='block';pnd.style.display='none';
+    if(pieChartInstance)pieChartInstance.destroy();
+    pieChartInstance=new Chart(pc,{type:'doughnut',data:{labels:pL,datasets:[{data:pD,backgroundColor:pBg,borderWidth:3,borderColor:'#faf7f2'}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{padding:14,font:{family:'Times New Roman',size:11}}}}}});}
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  buildBasePalette();
+  buildMiniPalette();
+  loadCharts();
+});
+</script>
+<script>
+  window.watsonAssistantChatOptions = {
+    integrationID: "5769b7ee-e94f-45c1-9750-c5eafe9cf682",
+    region: "https://integrations.au-syd.assistant.watson.appdomain.cloud",
+    serviceInstanceID: "a7edeeb5-7c08-4bc3-a208-9b095ca7dda2",
+    onLoad: function(instance) { instance.render(); }
+  };
+  setTimeout(function(){
+    const t=document.createElement('script');
+    t.src="https://web-chat.global.assistant.watson.appdomain.cloud/versions/latest/WatsonAssistantChatEntry.js";
+    document.head.appendChild(t);
+  });
+</script>
+</body>
+</html>
